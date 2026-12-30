@@ -224,8 +224,12 @@ func checkQuery(rc requestContext) string {
 // get_usb_password query from UsbPasswordManager
 func usbpassQuery(rc requestContext) string {
 	// chip_id must be present even when empty, otherwise the backend returns 502
+	chip := rc.chip
+	if chip == "" {
+		chip = rc.st.ChipID
+	}
 	return buildQuery([]kv{
 		{"device_id", rc.st.DeviceID},
 		{"platform", rc.st.Platform},
-	}) + "&chip_id=" + url.QueryEscape(rc.chip)
+	}) + "&chip_id=" + url.QueryEscape(chip)
 }

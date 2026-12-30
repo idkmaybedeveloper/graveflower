@@ -12,6 +12,7 @@ type StationValues struct {
 	Platform   string
 	Version    string // full firmware version like 0.369.1.50.4794659041.20261021.299
 	Locale     string // normalized, e.g. ru-RU
+	ChipID     string // /sys/class/aml_info/chipid
 }
 
 const (
@@ -20,6 +21,7 @@ const (
 	defaultSocketPath   = "/dev/keymaster_svc"
 	defaultDeviceIDPath = "/sys/class/unifykeys/name"
 	defaultDeviceIDRead = "/sys/class/unifykeys/read"
+	defaultChipIDPath   = "/sys/class/aml_info/chipid"
 )
 
 // localeMap mirrors YandexIO::Device::locale() conversion table.
@@ -51,7 +53,7 @@ func unifyKey(name string) string {
 
 var (
 	cfgDeviceTypeRe = regexp.MustCompile(`"deviceType"\s*:\s*"([^"]+)"`)
-	cfgSocketRe     = regexp.MustCompile(`"graveflowerroxySocketPath"\s*:\s*"([^"]+)"`)
+	cfgSocketRe     = regexp.MustCompile(`"keymasterProxySocketPath"\s*:\s*"([^"]+)"`)
 	cmdlineValRe    = regexp.MustCompile(`androidboot\.(\w+)=([^\s]+)`)
 )
 
@@ -92,6 +94,7 @@ func GatherStationValues() StationValues {
 	}
 
 	v.Version = readFileTrim(defaultVersionPath)
+	v.ChipID = readFileTrim(defaultChipIDPath)
 
 	loc := cmdlineValue("localization")
 	if loc == "" {
